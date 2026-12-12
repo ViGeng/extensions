@@ -25,9 +25,12 @@ export function summarizeActivityBreakdown(
   today = new Date(),
 ): ActivityBreakdown {
   const todayKey = today.toISOString().slice(0, 10);
+  // A rolling year can span 13 calendar months. Use the same 12 for both charts.
+  const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 1));
+  const startKey = start.toISOString().slice(0, 10);
   const days = weeks
     .flatMap((week) => week.contributionDays)
-    .filter((day) => day.date <= todayKey)
+    .filter((day) => day.date >= startKey && day.date <= todayKey)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const monthMap = new Map<string, MonthlyTotal>();
@@ -75,8 +78,7 @@ export function generateActivityChartsSVG(
   const width = 720;
   const height = 340;
   const breakdown = summarizeActivityBreakdown(weeks, today);
-  const months = breakdown.months.slice(-12);
-  const monthlyTotal = months.reduce((sum, month) => sum + month.count, 0);
+  const { months, total: monthlyTotal } = breakdown;
   const maxMonth = Math.max(1, ...months.map((m) => m.count));
   const maxWeekday = Math.max(1, ...breakdown.weekdays.map((d) => d.count));
 
