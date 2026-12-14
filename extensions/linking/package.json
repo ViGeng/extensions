@@ -1,0 +1,114 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "linking",
+  "title": "Linking",
+  "description": "Copy native links or custom Markdown from Finder, Apple Mail, and your browser.",
+  "icon": "icon.png",
+  "author": "ViGeng",
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Web"
+  ],
+  "keywords": [
+    "finder",
+    "mail",
+    "markdown",
+    "obsidian",
+    "safari",
+    "highlight"
+  ],
+  "commands": [
+    {
+      "name": "copy-link",
+      "title": "Copy Link",
+      "subtitle": "Linking",
+      "description": "Copy the native URL of the current selection, folder, message, or webpage.",
+      "mode": "no-view"
+    },
+    {
+      "name": "copy-markdown-link",
+      "title": "Copy Markdown Link",
+      "subtitle": "Linking",
+      "description": "Copy Markdown using the template for the current item.",
+      "mode": "no-view"
+    },
+    {
+      "name": "copy-link-as",
+      "title": "Copy Link as…",
+      "subtitle": "Linking",
+      "description": "Preview the current links and choose a format to copy.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "fileTemplate",
+      "type": "textfield",
+      "title": "File Template",
+      "description": "Use {filename}, {absolutePath}, {relativePath}, {relativeUrl}, {url}, {title}, or {app}.",
+      "required": false,
+      "default": "[{filename}]({url})"
+    },
+    {
+      "name": "folderTemplate",
+      "type": "textfield",
+      "title": "Folder Template",
+      "description": "Use {filename}, {absolutePath}, {relativePath}, {relativeUrl}, {url}, {title}, or {app}.",
+      "required": false,
+      "default": "[{filename}]({url})"
+    },
+    {
+      "name": "relativeBase",
+      "type": "directory",
+      "title": "Base for Relative Paths",
+      "description": "Choose a vault or project folder. Linking uses your home folder by default.",
+      "required": false
+    },
+    {
+      "name": "mailTemplate",
+      "type": "textfield",
+      "title": "Apple Mail Template",
+      "description": "Use {subject}, {sender}, {date}, {url}, {title}, or {app}.",
+      "required": false,
+      "default": "[{subject}]({url})"
+    },
+    {
+      "name": "pageTemplate",
+      "type": "textfield",
+      "title": "Webpage Template",
+      "description": "Use {title}, {url}, {domain}, or {app}.",
+      "required": false,
+      "default": "[{title}]({url})"
+    },
+    {
+      "name": "selectionTemplate",
+      "type": "textfield",
+      "title": "Web Selection Template",
+      "description": "Use {selection}, {highlightUrl}, {url} (page), {title}, {domain}, or {app}. Type \\n for a line break.",
+      "required": false,
+      "default": "> {selection}\\n\\n[{title}]({highlightUrl})"
+    }
+  ],
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@raycast/api": "2.16.2",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "2.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.9.3"
+  }
+}
