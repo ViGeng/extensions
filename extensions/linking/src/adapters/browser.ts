@@ -10,6 +10,15 @@ export const browsers = new Map([
   ["company.thebrowser.Browser", "Arc"],
 ]);
 
+function sourceName(page: URL, title: string) {
+  if (page.hostname === "github.com" || page.hostname === "www.github.com") {
+    const [, owner, repo] = page.pathname.split("/");
+    const sections = ["orgs", "users", "settings", "topics", "collections", "marketplace", "features", "sponsors"];
+    if (owner && repo && !sections.includes(owner) && /^[\w.-]+$/.test(repo)) return `${owner}/${repo}`;
+  }
+  return title.length <= 80 ? title : page.hostname;
+}
+
 function fragmentText(text: string) {
   // Hyphens and commas delimit parts of a text directive.
   return encodeURIComponent(text).replace(/[-!'()*]/g, (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase());
@@ -55,8 +64,10 @@ export async function browserLinks(bundleId: string, app: string): Promise<Link[
     throw new LinkingError("Open an HTTP or HTTPS webpage first.");
   }
   const { url } = tab;
-  const domain = new URL(url).hostname;
-  const page = { app, url, domain, title: tab.title?.trim() || domain };
+  const parsed = new URL(url);
+  const domain = parsed.hostname;
+  const title = tab.title?.trim() || domain;
+  const page = { app, url, domain, title, source: sourceName(parsed, title) };
   const selection = selected.trim();
   if (!selection || selection === url) return [{ ...page, kind: "page" }];
   return [

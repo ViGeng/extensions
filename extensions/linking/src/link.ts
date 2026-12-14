@@ -1,3 +1,5 @@
+type WebPage = { domain: string; source: string };
+
 type Source =
   | {
       kind: "file" | "folder";
@@ -7,13 +9,8 @@ type Source =
       relativeUrl: string;
     }
   | { kind: "mail"; subject: string; sender: string; date: string }
-  | { kind: "page"; domain: string }
-  | {
-      kind: "selection";
-      domain: string;
-      selection: string;
-      highlightUrl: string;
-    };
+  | (WebPage & { kind: "page" })
+  | (WebPage & { kind: "selection"; selection: string; highlightUrl: string });
 
 export type Link = Source & { app: string; title: string; url: string };
 

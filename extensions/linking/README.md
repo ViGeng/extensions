@@ -1,6 +1,6 @@
 # Linking
 
-Linking copies a link to the current item on macOS. Select a message in Apple Mail, a file in Finder, or a passage in a browser, then run the same Raycast command. The default templates produce Markdown for notes in Obsidian and VS Code.
+Linking copies a link to the current item on macOS. Open a PDF in Preview, select a message in Apple Mail, or highlight a passage in a browser, then run the same Raycast command. The default templates produce Markdown for notes in Obsidian and VS Code.
 
 ## Copy a link
 
@@ -15,6 +15,8 @@ Assign hotkeys to the first two commands in Raycast Settings to copy without ope
 ## What gets linked
 
 - **Finder** uses a `file://` URL for each selected file or folder. When nothing is selected, Linking uses the current Finder folder. Moving or renaming a file can break its link.
+- **Preview** links to the PDF or image open in the active window. The link opens the file without specifying a page or annotation.
+- **TextEdit, Pages, Numbers, Keynote, and QuickTime Player** use the same file template as Preview. Linking reads the active window’s document URL through macOS Accessibility. If prompted, allow Raycast in **System Settings > Privacy & Security > Accessibility**. A window must expose a saved local file.
 - **Apple Mail** uses each selected message’s Message-ID to create a `message://` link. It opens the whole message, even when you highlight part of its body. The message must still be available in Mail.
 - **Safari, Chrome, Edge, Brave, and Arc** use the active HTTP or HTTPS tab in the front window. Select page text to link to a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments). Linking builds the fragment locally from the selected text. Long or multiline selections use the beginning and end of the passage. Repeated or edited text can prevent an exact match.
 - **Other apps** show an unsupported-app notice. Linking leaves the clipboard unchanged when it cannot identify a target.
@@ -25,15 +27,27 @@ Multiple selections produce one URL per line or a Markdown bullet list. Linking 
 
 Open **Raycast Settings > Extensions > Linking**. Each template has a working default. Type `\n` for a line break. Every template accepts `{title}`, `{url}`, and `{app}`.
 
-| Template      | Default                                      | Additional fields                                                 |
-| ------------- | -------------------------------------------- | ----------------------------------------------------------------- |
-| File          | `[{filename}]({url})`                        | `{filename}`, `{absolutePath}`, `{relativePath}`, `{relativeUrl}` |
-| Folder        | `[{filename}]({url})`                        | `{filename}`, `{absolutePath}`, `{relativePath}`, `{relativeUrl}` |
-| Apple Mail    | `[{subject}]({url})`                         | `{subject}`, `{sender}`, `{date}`                                 |
-| Webpage       | `[{title}]({url})`                           | `{domain}`                                                        |
-| Web Selection | `> {selection}\n\n[{title}]({highlightUrl})` | `{selection}`, `{highlightUrl}`, `{domain}`                       |
+| Template      | Default                                                | Additional fields                                                 |
+| ------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| File          | `[{filename}]({url})`                                  | `{filename}`, `{absolutePath}`, `{relativePath}`, `{relativeUrl}` |
+| Folder        | `[{filename}]({url})`                                  | `{filename}`, `{absolutePath}`, `{relativePath}`, `{relativeUrl}` |
+| Apple Mail    | `[{subject}]({url})`                                   | `{subject}`, `{sender}`, `{date}`                                 |
+| Webpage       | `[{title}]({url})`                                     | `{domain}`, `{source}`                                            |
+| Web Selection | `> {selection} [Quoted from {source}]({highlightUrl})` | `{selection}`, `{highlightUrl}`, `{domain}`, `{source}`           |
 
-For an inline web quotation, set **Web Selection Template** to `[{selection}]({highlightUrl})`. Use `{url}` instead of `{highlightUrl}` to cite the original page. A line starting with `> {selection}` keeps each line of a passage inside the quote.
+### Web quotations
+
+The default template puts a clickable source at the end of the quote. For example, a selection from a GitHub repository produces Markdown like this.
+
+```markdown
+> This is a sample passage. [Quoted from owner/repo](https://github.com/owner/repo#:~:text=This%20is%20a%20sample%20passage.)
+```
+
+The `{source}` field uses `owner/repo` for GitHub repositories and the page title elsewhere. If the title is empty or longer than 80 characters, it uses the hostname. Use `{title}` to keep a long title or `{domain}` for a shorter citation.
+
+To make the selected words themselves clickable, set **Web Selection Template** to `[{selection}]({highlightUrl})`. Use `{url}` instead of `{highlightUrl}` to cite the original page. A line starting with `> {selection}` keeps each line of a passage inside the quote.
+
+### Email references
 
 For a dated email reference, try `[{subject}]({url}) · {sender} · {date}`. The date uses the message’s local sent date in YYYY-MM-DD format.
 

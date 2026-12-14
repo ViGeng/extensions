@@ -8,6 +8,9 @@ function escapeText(text: string) {
 }
 
 function quoteLine(line: string) {
+  // Indented code would swallow the source link. Setext underlines would turn the quote into a heading.
+  if (/^[ \t]/.test(line)) return `&#${line.charCodeAt(0)};${line.slice(1)}`;
+  if (/^(?:-+|=+)\s*$/.test(line)) return "\\" + line;
   return line.replace(/^(#{1,6}|[-+]|\d+[.)])(?=\s|$)/, (prefix) => prefix.slice(0, -1) + "\\" + prefix.slice(-1));
 }
 

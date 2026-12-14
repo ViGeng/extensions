@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "linking",
   "title": "Linking",
-  "description": "Copy native links or custom Markdown from Finder, Apple Mail, and your browser.",
+  "description": "Copy native links or custom Markdown from Finder, open documents, Apple Mail, and your browser.",
   "icon": "icon.png",
   "author": "ViGeng",
   "license": "MIT",
@@ -15,6 +15,8 @@
   ],
   "keywords": [
     "finder",
+    "preview",
+    "pdf",
     "mail",
     "markdown",
     "obsidian",
@@ -26,7 +28,7 @@
       "name": "copy-link",
       "title": "Copy Link",
       "subtitle": "Linking",
-      "description": "Copy the native URL of the current selection, folder, message, or webpage.",
+      "description": "Copy the native URL of the current selection, document, folder, message, or webpage.",
       "mode": "no-view"
     },
     {
@@ -80,7 +82,7 @@
       "name": "pageTemplate",
       "type": "textfield",
       "title": "Webpage Template",
-      "description": "Use {title}, {url}, {domain}, or {app}.",
+      "description": "Use {title}, {source}, {url}, {domain}, or {app}.",
       "required": false,
       "default": "[{title}]({url})"
     },
@@ -88,9 +90,9 @@
       "name": "selectionTemplate",
       "type": "textfield",
       "title": "Web Selection Template",
-      "description": "Use {selection}, {highlightUrl}, {url} (page), {title}, {domain}, or {app}. Type \\n for a line break.",
+      "description": "Use {selection}, {source}, {highlightUrl}, {url} (page), {title}, {domain}, or {app}. Type \\n for a line break.",
       "required": false,
-      "default": "> {selection}\\n\\n[{title}]({highlightUrl})"
+      "default": "> {selection} [Quoted from {source}]({highlightUrl})"
     }
   ],
   "scripts": {
