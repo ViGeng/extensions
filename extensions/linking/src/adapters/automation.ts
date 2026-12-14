@@ -26,9 +26,10 @@ export async function runOSA(
   language: "JavaScript" | "AppleScript",
   script: string,
   bundleId: string,
+  ...args: string[]
 ): Promise<string> {
   try {
-    const { stdout } = await execute("/usr/bin/osascript", ["-l", language, "-e", script, bundleId], {
+    const { stdout } = await execute("/usr/bin/osascript", ["-l", language, "-e", script, bundleId, ...args], {
       timeout: 10000,
     });
     return stdout.replace(/\n$/, "");

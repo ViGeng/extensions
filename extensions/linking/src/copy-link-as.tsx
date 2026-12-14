@@ -8,6 +8,7 @@ const formats: { id: Format; title: string; icon: Icon }[] = [
   { id: "raw", title: "Native Link", icon: Icon.Link },
   { id: "markdown", title: "Markdown", icon: Icon.Document },
   { id: "page", title: "Original Page URL", icon: Icon.Globe },
+  { id: "photoSearch", title: "Photos Search for iPad", icon: Icon.MagnifyingGlass },
 ];
 
 function preview(text: string) {
@@ -28,8 +29,15 @@ export default function Command() {
       {failure && <List.EmptyView icon={Icon.ExclamationMark} title="Could Not Copy Link" description={failure} />}
       {links && (
         <List.Section title={links.length === 1 ? links[0].app : `${links.length} items in ${links[0].app}`}>
-          {formats.map(({ id, title, icon }) => {
+          {formats.map(({ id, title: formatTitle, icon }) => {
             if (id === "page" && links[0].kind !== "selection") return null;
+            if (id === "photoSearch" && links[0].kind !== "photo") return null;
+            const title =
+              id === "raw" && links[0].kind === "photo"
+                ? "Photo Link for Mac"
+                : id === "raw" && links.some((link) => link.kind === "search")
+                  ? "Links Including Search Results"
+                  : formatTitle;
             let text: string | undefined;
             let message = "";
             try {

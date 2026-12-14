@@ -1,3 +1,4 @@
+import { getSelectedText } from "@raycast/api";
 import { Link, LinkingError } from "../link";
 import { readApplication } from "./automation";
 
@@ -19,15 +20,18 @@ export async function mailLinks(): Promise<Link[]> {
     }));`,
   );
   if (!messages.length) throw new LinkingError("Select a message in Apple Mail first.");
+  // A passage can only be attributed to a single message.
+  const selection = messages.length === 1 ? (await getSelectedText().catch(() => "")).trim() : "";
   return messages.map(({ id, subject, sender, sent }) => {
     const messageId = id.trim().replace(/^<|>$/g, "");
     if (!messageId) throw new LinkingError("A selected message has no Message-ID. Select a delivered message.");
-    const title = subject.trim() || "No Subject";
+    const messageSubject = subject.trim() || "No Subject";
     return {
       kind: "mail",
       app: "Mail",
-      title,
-      subject: title,
+      title: selection || messageSubject,
+      subject: messageSubject,
+      selection,
       sender:
         sender
           .replace(/\s*<[^>]+>$/, "")

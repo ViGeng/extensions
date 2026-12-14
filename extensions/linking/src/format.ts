@@ -1,7 +1,7 @@
 import { preferences } from "../package.json";
 import { Link, LinkingError, rawLink } from "./link";
 
-export type Format = "raw" | "markdown" | "page";
+export type Format = "raw" | "markdown" | "page" | "photoSearch";
 
 function escapeText(text: string) {
   return text.replace(/[\\`*_[\]<>|~$]|&(?=#?\w+;)/g, "\\$&");
@@ -23,7 +23,7 @@ function destination(url: string) {
 }
 
 function markdown(link: Link, settings: Preferences): string {
-  const key = `${link.kind}Template` as const;
+  const key = link.kind === "search" ? "itemTemplate" : (`${link.kind}Template` as const);
   const template = settings[key]?.trim() || preferences.find((pref) => pref.name === key)?.default;
   if (!template) throw new LinkingError(`Please set a template for ${link.kind} links.`);
 
@@ -33,7 +33,7 @@ function markdown(link: Link, settings: Preferences): string {
       throw new LinkingError(`Unknown ${link.kind} placeholder {${field}}. Check Linking preferences.`);
     }
     const value = fields[field];
-    if (["url", "highlightUrl", "relativeUrl"].includes(field)) return destination(value);
+    if (["url", "highlightUrl", "relativeUrl", "searchUrl"].includes(field)) return destination(value);
     const lines = value.split(/\r\n?|\n/).map(escapeText);
     if (field === "selection" && /(^|\n)> $/.test(source.slice(0, offset))) return lines.map(quoteLine).join("\n> ");
     return lines.join(" ");
@@ -43,6 +43,14 @@ function markdown(link: Link, settings: Preferences): string {
 export function formatLinks(links: Link[], format: Format, settings: Preferences): string {
   if (format === "raw") return links.map(rawLink).join("\n");
   if (format === "page") return links.map((link) => link.url).join("\n");
+  if (format === "photoSearch") {
+    return links
+      .map((link) => {
+        if (link.kind !== "photo") throw new LinkingError("Select an item in Photos first.");
+        return link.searchUrl;
+      })
+      .join("\n");
+  }
   return links
     .map((link) => {
       const text = markdown(link, settings);

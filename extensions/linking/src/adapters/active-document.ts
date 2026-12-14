@@ -13,6 +13,18 @@ const locations = new Map([
        set docLocation to path of front document
      end if`,
   ],
+  [
+    "com.apple.QuickTimePlayerX",
+    `if (count of windows) is 0 then return ""
+     try
+       set movieFile to file of document of front window
+     on error
+       if (count of documents) is not 1 then return ""
+       set movieFile to file of front document
+     end try
+     if movieFile is missing value then return ""
+     set docLocation to POSIX path of movieFile`,
+  ],
   ["com.microsoft.Word", "set docLocation to full name of active document"],
   ["com.microsoft.Excel", "set docLocation to full name of active workbook"],
   ["com.microsoft.Powerpoint", "set docLocation to full name of active presentation"],

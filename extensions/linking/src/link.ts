@@ -1,6 +1,7 @@
 type WebPage = { domain: string; source: string };
 
 type Source =
+  | { kind: "item" | "search" }
   | {
       kind: "file" | "folder";
       filename: string;
@@ -8,7 +9,8 @@ type Source =
       relativePath: string;
       relativeUrl: string;
     }
-  | { kind: "mail"; subject: string; sender: string; date: string }
+  | { kind: "mail"; subject: string; sender: string; date: string; selection: string }
+  | { kind: "photo"; filename: string; searchUrl: string }
   | (WebPage & { kind: "page" })
   | (WebPage & { kind: "selection"; selection: string; highlightUrl: string });
 
