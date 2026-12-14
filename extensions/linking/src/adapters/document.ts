@@ -1,11 +1,12 @@
-import { isAbsolute } from "node:path";
+import { basename, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Link, LinkingError } from "../link";
+import { activeDocument, scriptedDocuments } from "./active-document";
 import { runScript } from "./automation";
 import { fileLink } from "./file";
 
 export const documentApps = new Set([
-  "com.apple.Preview",
+  ...scriptedDocuments,
   "com.apple.TextEdit",
   "com.apple.iWork.Pages",
   "com.apple.iWork.Numbers",
@@ -38,8 +39,17 @@ function run(argv) {
 }`;
 
 export async function documentLinks(bundleId: string, app: string, base?: string): Promise<Link[]> {
-  const document = await runScript<string | null>(bundleId, documentScript);
-  const path = document?.startsWith("file://") ? fileURLToPath(document) : document;
-  if (!path || !isAbsolute(path)) throw new LinkingError(`Open a saved local file in ${app} first.`);
-  return [fileLink(path, app, base)];
+  const location = (await activeDocument(bundleId)) || (await runScript<string | null>(bundleId, documentScript));
+  if (location && isAbsolute(location)) return [fileLink(location, app, base)];
+  if (location && URL.canParse(location)) {
+    const url = new URL(location);
+    if (url.protocol === "file:" && !url.hostname) return [fileLink(fileURLToPath(url), app, base)];
+    if (bundleId.startsWith("com.microsoft.") && url.protocol === "https:" && !url.username && !url.password) {
+      const title = decodeURIComponent(basename(url.pathname)) || url.hostname;
+      return [{ kind: "page", app, url: url.href, domain: url.hostname, title, source: title }];
+    }
+  }
+  throw new LinkingError(
+    `Could not locate the active file in ${app}. Check that it is saved and its window is active.`,
+  );
 }

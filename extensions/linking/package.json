@@ -92,7 +92,7 @@
       "title": "Web Selection Template",
       "description": "Use {selection}, {source}, {highlightUrl}, {url} (page), {title}, {domain}, or {app}. Type \\n for a line break.",
       "required": false,
-      "default": "> {selection} [Quoted from {source}]({highlightUrl})"
+      "default": "> {selection} -- [Quoted from {source}]({highlightUrl})"
     }
   ],
   "scripts": {
