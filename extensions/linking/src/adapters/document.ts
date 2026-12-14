@@ -1,9 +1,11 @@
+import { getPreferenceValues } from "@raycast/api";
 import { basename, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Link, LinkingError } from "../link";
 import { activeDocument, scriptedDocuments } from "./active-document";
 import { runScript } from "./automation";
 import { fileLink } from "./file";
+import { localOfficeFile } from "./office";
 
 export const documentApps = new Set([
   ...scriptedDocuments,
@@ -38,14 +40,35 @@ function run(argv) {
   return JSON.stringify(ObjC.unwrap(document.isKindOfClass($.NSURL) ? document.absoluteString : document));
 }`;
 
-export async function documentLinks(bundleId: string, app: string, base?: string): Promise<Link[]> {
-  const location = (await activeDocument(bundleId)) || (await runScript<string | null>(bundleId, documentScript));
-  if (location && isAbsolute(location)) return [fileLink(location, app, base)];
+function localPath(location: string | null) {
+  if (location && isAbsolute(location)) return location;
   if (location && URL.canParse(location)) {
     const url = new URL(location);
-    if (url.protocol === "file:" && !url.hostname) return [fileLink(fileURLToPath(url), app, base)];
+    if (url.protocol === "file:" && !url.hostname) return fileURLToPath(url);
+  }
+}
+
+export async function documentLinks(bundleId: string, app: string, base?: string): Promise<Link[]> {
+  const direct = await activeDocument(bundleId);
+  const location = direct || (await runScript<string | null>(bundleId, documentScript));
+  const path = localPath(location);
+  if (path) return [fileLink(path, app, base)];
+  if (location && URL.canParse(location)) {
+    const url = new URL(location);
     if (bundleId.startsWith("com.microsoft.") && url.protocol === "https:" && !url.username && !url.password) {
-      const title = decodeURIComponent(basename(url.pathname)) || url.hostname;
+      const windowPath = direct
+        ? await runScript<string | null>(bundleId, documentScript)
+            .then(localPath)
+            .catch(() => undefined)
+        : undefined;
+      const local = await localOfficeFile(url, windowPath, getPreferenceValues<Preferences>()).catch(() => undefined);
+      if (local) return [fileLink(local, app, base)];
+      let title = basename(url.pathname) || url.hostname;
+      try {
+        title = decodeURIComponent(title);
+      } catch {
+        // Office can return a literal percent sign in a filename. Keep the original label.
+      }
       return [{ kind: "page", app, url: url.href, domain: url.hostname, title, source: title }];
     }
   }

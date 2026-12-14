@@ -71,6 +71,20 @@
       "required": false
     },
     {
+      "name": "officeWebFolder",
+      "type": "textfield",
+      "title": "Office Web Folder",
+      "description": "Optional. Enter the direct HTTPS folder URL that corresponds to Office Local Folder. Leave out sharing links and query parameters.",
+      "required": false
+    },
+    {
+      "name": "officeLocalFolder",
+      "type": "directory",
+      "title": "Office Local Folder",
+      "description": "Optional. Choose the synced folder in Finder if automatic detection misses your SharePoint library.",
+      "required": false
+    },
+    {
       "name": "mailTemplate",
       "type": "textfield",
       "title": "Apple Mail Template",

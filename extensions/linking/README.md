@@ -16,7 +16,7 @@ Assign hotkeys to the first two commands in Raycast Settings to copy without ope
 
 - **Finder** uses a `file://` URL for each selected file or folder. When nothing is selected, Linking uses the current Finder folder. Moving or renaming a file can break its link.
 - **Preview** uses the document in the front window, even when macOS omits the window’s document URL. The link opens the PDF or image without specifying a page or annotation.
-- **Microsoft Word, Excel, and PowerPoint** link to the active document, workbook, or presentation. Local files use the File template. If Office provides an HTTPS address for a cloud file, Linking uses that address and the Webpage template. It does not create sharing links or change access permissions.
+- **Microsoft Word, Excel, and PowerPoint** prefer the local file for the active document, workbook, or presentation. Local links use the File template. If Linking cannot identify a single local file, it keeps the HTTPS address supplied by Office and uses the Webpage template.
 - **TextEdit, Pages, Numbers, Keynote, and QuickTime Player** use the same file template as Preview. Linking reads the active window’s document URL through macOS Accessibility. If prompted, allow Raycast in **System Settings > Privacy & Security > Accessibility**. A window must expose a saved local file.
 - **Apple Mail** uses each selected message’s Message-ID to create a `message://` link. It opens the whole message, even when you highlight part of its body. The message must still be available in Mail.
 - **Safari, Chrome, Edge, Brave, and Arc** use the active HTTP or HTTPS tab in the front window. Select page text to link to a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments). Linking builds the fragment locally from the selected text. Long or multiline selections use the beginning and end of the passage. Repeated or edited text can prevent an exact match.
@@ -25,6 +25,17 @@ Assign hotkeys to the first two commands in Raycast Settings to copy without ope
 Multiple selections produce one URL per line or a Markdown bullet list. Linking prepares the entire selection before copying it.
 
 Preview and Microsoft Office may ask you to let Raycast control the app. If the app supplies no path, Linking checks the active window through Accessibility. Save new documents before copying a link.
+
+### Synced Office files
+
+When Office returns a web address, Linking first checks the active window for a local file with the same name. For SharePoint, it also checks standard OneDrive folders under `~/Library/CloudStorage`. It matches the site and library names and the file’s path inside the library. For a personal OneDrive for Business library, it matches the organization and the path under Documents.
+
+If your library uses a different name or a Finder shortcut, you can map one folder in **Raycast Settings > Extensions > Linking**. This mapping takes priority over automatic folder matching.
+
+1. Set **Office Web Folder** to the direct folder URL, such as `https://example.sharepoint.com/sites/Research/Shared%20Documents`. Omit query parameters and sharing links.
+2. Set **Office Local Folder** to the matching folder in Finder. Linking checks the same subpath beneath that folder the next time you copy a link.
+
+Linking checks file metadata locally. It does not read document contents, create sharing links, or change permissions.
 
 ## Customize Markdown
 
@@ -47,6 +58,8 @@ The default template puts a clickable source at the end of the quote. For exampl
 ```
 
 The `{source}` field uses `owner/repo` for GitHub repositories and the page title elsewhere. If the title is empty or longer than 80 characters, it uses the hostname. Use `{title}` to keep a long title or `{domain}` for a shorter citation.
+
+Browsers can skip a highlight when a selection ends halfway through a word. For longer selections, Linking includes a second, overlapping match using words inside the selection. The quoted text stays unchanged. For short passages, select whole words for the most reliable match. Copy the passage again to update an existing link.
 
 To make the selected words themselves clickable, set **Web Selection Template** to `[{selection}]({highlightUrl})`. Use `{url}` instead of `{highlightUrl}` to cite the original page. A line starting with `> {selection}` keeps each line of a passage inside the quote.
 

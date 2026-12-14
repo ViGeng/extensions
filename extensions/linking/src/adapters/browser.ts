@@ -24,7 +24,7 @@ function fragmentText(text: string) {
   return encodeURIComponent(text).replace(/[-!'()*]/g, (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase());
 }
 
-function textRange(selection: string) {
+function textRange(selection: string, wordCount = 8) {
   const lines = selection
     .split(/[\r\n]+/)
     .map((line) => line.trim())
@@ -32,11 +32,23 @@ function textRange(selection: string) {
   if (lines.length === 1 && Array.from(selection).length <= 240) return fragmentText(selection);
 
   // An exact match cannot cross block boundaries. Keep both ends, including for text without spaces.
-  const start = lines[0].split(/\s+/).slice(0, 8).join(" ");
-  const end = lines[lines.length - 1].split(/\s+/).slice(-8).join(" ");
+  const start = lines[0].split(/\s+/).slice(0, wordCount).join(" ");
+  const end = lines[lines.length - 1].split(/\s+/).slice(-wordCount).join(" ");
   return (
     fragmentText(Array.from(start).slice(0, 96).join("")) + "," + fragmentText(Array.from(end).slice(-96).join(""))
   );
+}
+
+function textDirectives(selection: string) {
+  const normalized = selection.replace(/[^\S\r\n]+/g, " ").trim();
+  const directives = ["text=" + textRange(normalized)];
+  // Browsers require word boundaries. A second, overlapping match stays inside the selected text
+  // even when the first or last word was only partially selected.
+  const inner = normalized.replace(/^[\p{L}\p{M}\p{N}]\S*\s+/u, "").replace(/\s+\S*[\p{L}\p{M}\p{N}]$/u, "");
+  if (inner !== normalized && inner.length >= 20 && inner.split(/\s+/).length >= 4) {
+    directives.push("text=" + textRange(inner, 4));
+  }
+  return directives;
 }
 
 export function highlightUrl(url: string, selection: string) {
@@ -45,7 +57,7 @@ export function highlightUrl(url: string, selection: string) {
   const page = marker < 0 ? url : url.slice(0, marker);
   const directives = marker < 0 ? "" : url.slice(marker + 3);
   const other = directives.split("&").filter((part) => part && !part.startsWith("text="));
-  return page + (hash < 0 ? "#" : "") + ":~:" + [...other, "text=" + textRange(selection)].join("&");
+  return page + (hash < 0 ? "#" : "") + ":~:" + [...other, ...textDirectives(selection)].join("&");
 }
 
 export async function browserLinks(bundleId: string, app: string): Promise<Link[]> {
